@@ -479,7 +479,7 @@ body.isDragging .ev.span:not(.dragging){pointer-events:none}
   .sLayout{display:block;padding:14px 14px 20px}
   .sSide{position:static;margin-bottom:14px}
   .sHero{border:0;background:var(--soft)}
-  .sRoutine{display:none}
+  .sRoutine{display:block}
   .sWeek summary{padding:13px 14px}
   .sRow{grid-template-columns:40px 54px minmax(0,1fr);padding-right:10px}
 }
@@ -678,7 +678,7 @@ body.isDragging .ev.span:not(.dragging){pointer-events:none}
     <aside class="sSide">
       <section class="card sHero" aria-label="시험까지">
         <h1 class="sTitle">사회복지사 1급 학습계획표</h1>
-        <div class="sSub">강의 24강 → 기출문제집 → 실전 · 평일 2시간, 토요일 3시간</div>
+        <div class="sSub">강의 24강 → 기지개·기출 이해 → 오답 반복 → 실전 · 시간보다 이해도</div>
         <div class="dday"><b id="sDday">D-</b><span>제25회 시험 2027년 1월 16일(토)</span></div>
         <div class="bar"><i id="sBar"></i></div>
         <div class="sStats">
@@ -687,13 +687,14 @@ body.isDragging .ev.span:not(.dragging){pointer-events:none}
         </div>
       </section>
       <section id="sToday" class="card sToday" aria-label="오늘 할 공부"></section>
-      <section class="card sRoutine" aria-label="강의 날 루틴">
-        <h2>강의 날 2시간 루틴</h2>
+      <section class="card sRoutine" aria-label="유동적 학습 루틴">
+        <h2>문제·해설 중심 학습 루틴</h2>
         <ol>
-          <li><em>25분</em>어제 범위 빈출선지 O/X 가리고 풀기</li>
-          <li><em>10분</em>오늘 강의 범위 예습: 키워드 공략포인트와 빈출선지만 훑기</li>
-          <li><em>약 60분</em>책 펴고 1.25배속으로 강의, 강조하는 곳은 책에 바로 표시</li>
-          <li><em>25분</em>STEP 3 필수문제 풀고 틀린 번호 표시</li>
+          <li><em>바쁜 날</em>기지개 5문제 · 평소 10~15문제 · 여유 20~25문제 (권장량)</li>
+          <li>해설로 정답 근거와 틀린 선지 확인, 모르는 개념 1개 정리</li>
+          <li>오답을 해설 없이 다시 풀기 · 주간 권장 70문제, 오답 20문제</li>
+          <li>합격 기준: 1교시 20/50, 2·3교시 각 30/75 이상 및 총 120/200 이상</li>
+          <li>못한 날은 몰아서 하지 않기 · 주간 정답률로 다음 학습 조정</li>
         </ol>
       </section>
     </aside>
@@ -1538,7 +1539,7 @@ const STUDY_PLAN=(()=>{
   const SUBJ={1:'인행',2:'인행',3:'인행',4:'조사론',5:'조사론',6:'조사론',7:'실천론',8:'실천론',9:'실천기술론',10:'실천기술론',11:'실천기술론',12:'지역사회',13:'지역사회',14:'정책론',15:'정책론',16:'정책론',17:'정책론',18:'행정론',19:'행정론',20:'행정론',21:'법제론',22:'법제론',23:'법제론',24:'법제론'};
   const mins=n=>{const p=DUR[n].split(':').map(Number);const sec=p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1];return Math.round(sec/1.25/60)};
   const L=n=>({k:'lec',t:`${n}강 ${SUBJ[n]}`,n:`1.25배속 약 ${mins(n)}분 · 책 펴놓고 듣기`,lec:n});
-  const B=(t,n='')=>({k:'book',t,n});
+  const B=(t,n='기지개·기출 5~15문제 권장 · 해설 확인 및 오답 재풀이')=>({k:'book',t,n});
   const W=(n,note)=>({...L(n),t:`${n}강 ${SUBJ[n]} + 이번 주 복습`,n:note||'강의 후 남은 시간에 이번 주 들은 범위 빈출선지 O/X',h:3});
   const O=(t='쉬는 날',n='밀린 게 있으면 여기서 메우기')=>({k:'off',t,n});
   const E=(t,n)=>({k:'rev',t,n});
@@ -1550,18 +1551,18 @@ const STUDY_PLAN=(()=>{
    {wk:'2주차',title:'실천론 · 실천기술론 · 지역사회',meta:'7–12강',d:[L(7),L(8),L(9),L(10),L(11),W(12),O()]},
    {wk:'3주차',title:'지역사회 · 정책론 · 행정론',meta:'13–18강',d:[L(13),L(14),L(15),L(16),L(17),W(18),O()]},
    {wk:'4주차',title:'행정론 · 법제론',meta:'19–24강',note:'이번 주: 기출문제집 주문해두기 (강의 끝나고 바로 시작)',d:[L(19),L(20),L(21),L(22),L(23),W(24,'24강으로 강의 끝! 남은 시간에 법제론 빈출선지 O/X'),O()]},
-   {wk:'5주차',title:'인행 · 조사론 · 실천론',meta:'기출 단원별',phase:'2단계 · 기출문제집 단원별 풀이',note:'다음 주 12/7(월)부터 큐넷 원서접수 · 미리 사진 준비',d:[K('인행 ①'),K('인행 ② + 인행 TEST',T),K('조사론 ①'),K('조사론 ②'),K('조사론 ③ + 조사론 TEST',T),{k:'book',t:'실천론 전체 + 실천론 TEST',n:KN,h:3},O()]},
-   {wk:'6주차',title:'실천기술론 · 지역사회 · 정책론',meta:'기출 단원별',note:'원서접수 12/7(월) 09:00 ~ 12/11(금) 18:00 · 큐넷',d:[K('실천기술론 ①'),K('실천기술론 ② + TEST',T),K('지역사회 ①'),K('지역사회 ② + TEST',T),K('정책론 ①'),{k:'book',t:'정책론 ②③ + 정책론 TEST',n:KN,h:3},O()]},
-   {wk:'7주차',title:'행정론 · 법제론',meta:'기출 단원별',d:[K('행정론 ①'),K('행정론 ② + TEST',T),K('법제론 ①'),K('법제론 ②'),K('법제론 ③'),{k:'book',t:'법제론 TEST + 단원별 오답 정리',n:'TEST 점수로 약한 과목 체크해두기',h:3},O()]},
-   {wk:'8주차',title:'단원별 오답 다시',meta:'틀린 문제만',d:[B('1교시 과목 오답 다시','인행 · 조사론 · 표시해둔 문제만'),B('2교시 과목 오답 다시','실천론 · 실천기술론 · 지역사회'),B('3교시 과목 오답 다시','정책론 · 행정론 · 법제론'),B('약한 과목 개념 책 다시','TEST에서 40점 근처였던 과목'),O('크리스마스','가볍게 쉬어가기'),{k:'book',t:'약한 과목 단원별 다시 풀기',n:'틀렸던 문제를 해설 안 보고 다시',h:3},O()]},
-   {wk:'9주차',title:'회차별 실전',meta:'기출 회차별',phase:'3단계 · 회차별 실전과 마무리',d:[E('1교시 실전 (50문항 50분)','최근 회차 · 채점 후 틀린 문제 표시'),B('1교시 오답 → 개념 책 확인'),E('2교시 실전 (75문항 75분)','채점 후 틀린 문제 표시'),B('2교시 오답 → 개념 책 확인'),O('새해 첫날','쉬어가기'),{k:'rev',t:'3교시 실전 (75문항 75분) + 오답',n:'토요일이라 오답까지 한 번에',h:3},O()]},
-   {wk:'10주차',title:'약한 과목과 오답',meta:'과락 막기',note:'1/7(목)~1/8(금) 빈자리 추가접수 (정기접수 놓쳤을 때만)',d:[B('약한 과목 ①','TEST·실전에서 40점 근처였던 과목'),B('약한 과목 ②'),B('법제론 최근 개정 사항'),B('기출문제집 오답 다시 ①','표시해둔 문제만'),B('기출문제집 오답 다시 ②'),{k:'rev',t:'전 과목 모의 (다른 회차 200문항)',n:'실제 시간대로 3시간 20분 · 채점까지',h:3},O()]},
-   {wk:'11주차',title:'시험 주간',meta:'시크릿노트와 오답만',d:[B('모의 오답 정리'),B('시크릿노트 · 1교시','단권화로 적어둔 강의 내용까지'),B('시크릿노트 · 2교시'),B('시크릿노트 · 3교시'),B('오답 마지막 훑기 + 수험표 · 시험장 확인','일찍 자기'),{k:'exam',t:'제25회 사회복지사 1급 시험',n:'3교시 200문항 · 수험표, 신분증, 컴퓨터용 사인펜 챙기기'}]}
+   {wk:'5주차',title:'인행 · 조사론 · 실천론',meta:'기출 단원별',phase:'2단계 · 기출문제집 단원별 풀이',note:'다음 주 12/7(월)부터 큐넷 원서접수 · 미리 사진 준비',d:[K('인행 ①'),K('인행 ② + 인행 TEST',T),K('조사론 ①'),K('조사론 ②'),B('조사론 · 현재 정답률 확인','기지개 5~10문제 먼저 풀고 정답 수 기록 · 해설과 핵심 개념 확인'),B('인행·실천론 진단','각 영역 기출 5문제씩 권장 · 모르는 개념 표시'),O('휴식 또는 가벼운 진단','남은 영역은 다음 주에 진단하며 학습') ]},
+   {wk:'6주차',title:'8개 영역 핵심 개념 이해',phase:'2단계 · 기지개와 기출문제 이해',note:'원서접수 12/7(월) 09:00 ~ 12/11(금) 18:00 · 큐넷',d:[B('인행 · 조사론','각 영역 5문제 권장 · 해설로 개념 확인'),B('실천론 · 실천기술론','각 영역 5문제 권장 · 정답 근거 확인'),B('지역사회','기지개 5~15문제 · 모르는 개념 정리'),B('정책론','기지개 5~15문제 · 오답 선지 확인'),B('행정론','기지개 5~15문제 · 원서접수 확인'),B('법제론','기출 5~15문제 · 최신 개정 내용 확인'),O('휴식 · 주간 점검','영역별 정답률과 오답 확인 · 밀린 분량은 강제 보충하지 않기')]},
+   {wk:'7주차',title:'빈출 기출 반복',d:[B('인행 · 조사론 빈출'),B('실천론 · 실천기술론 빈출'),B('지역사회 빈출'),B('정책론 빈출'),B('행정론 · 법제론 빈출'),B('8개 영역 혼합 기출','여유에 따라 10~25문제 · 정답률 확인'),O('휴식 · 주간 점검','취약 영역 2개 선정')]},
+   {wk:'8주차',title:'취약 영역과 오답 집중',d:[B('1교시 오답 반복'),B('2교시 오답 반복'),B('3교시 오답 반복'),B('취약 영역 핵심 개념'),O('크리스마스','쉬거나 기지개 5문제 선택'),B('취약 영역 재시험','해설 없이 오답 다시 풀기'),O('휴식 · 주간 점검')]},
+   {wk:'9주차',title:'전 영역 종합 기출',phase:'3단계 · 종합 기출과 실전 대비',d:[E('1교시 혼합 기출','가능하면 50문제 진단 · 부족하면 나누어 풀기'),B('1교시 오답 및 개념'),E('2교시 혼합 기출','가능하면 75문제 진단 · 나누어 풀어도 됨'),B('2교시 오답 및 개념'),O('새해 첫날','휴식 또는 가벼운 복습'),E('3교시 혼합 기출','가능하면 75문제 진단 · 나누어 풀어도 됨'),O('휴식 · 점수 점검','교시별 과락 기준과 총점 확인')]},
+   {wk:'10주차',title:'실전 점수 확보',note:'1/7(목)~1/8(금) 빈자리 추가접수 (정기접수 놓쳤을 때만)',d:[B('1교시 취약 개념'),B('2교시 취약 개념'),B('3교시 취약 개념 · 법제 최신 개정'),B('기출 오답 재풀이'),B('과락 위험 교시 집중'),E('전 과목 실전 모의','가능하면 200문항을 실제 시험 시간에 맞춰 풀기 · 총 120점 이상 및 교시별 기준 확인'),O('휴식 · 모의 점수 점검')]},
+   {wk:'11주차',title:'시험 직전 최종 점검',d:[B('모의 오답 및 취약 개념'),B('시크릿노트 · 1교시'),B('시크릿노트 · 2교시'),B('시크릿노트 · 3교시'),B('오답 마지막 확인 · 수험표와 시험장 확인','새로운 내용보다 복습 · 일찍 자기'),{k:'exam',t:'제25회 사회복지사 1급 시험',n:'3교시 200문항 · 수험표, 신분증, 컴퓨터용 사인펜 챙기기'}]}
   ].map((w,i)=>({...w,rows:w.d.map((it,j)=>{const d=new Date(2026,10,2+i*7+j);return {ds:ymd(d),d,it}})}));
 })();
 const STUDY_ROWS=STUDY_PLAN.flatMap(w=>w.rows).filter(r=>r.it.k!=='off'&&r.it.k!=='exam');
 const sTag=k=>k==='lec'?'<span class="sTag lec">강의</span>':k==='rev'?'<span class="sTag">실전·복습</span>':k==='off'?'<span class="sTag off">쉼</span>':k==='exam'?'<span class="sTag exam">시험</span>':'<span class="sTag book">책</span>';
-const sHrs=r=>r.it.k==='off'||r.it.k==='exam'?'':`<span class="sHrs">${r.it.h||2}h</span>`;
+const sHrs=r=>r.ds>='2026-12-04'||r.it.k==='off'||r.it.k==='exam'?'':`<span class="sHrs">${r.it.h||2}h</span>`;
 async function saveStudy(){
   if(!requireLogin())return;
   try{await setDoc(doc(db,'users',user.uid,'hjm_study','swexam'),{done:studyDone,updatedAt:Date.now()})}
@@ -1576,13 +1577,13 @@ function renderStudy(){
   $('#sAll').textContent=`${doneN} / ${STUDY_ROWS.length}일`; $('#sLec').textContent=`${lecN} / 24강`;
   $('#sBar').style.width=(doneN/STUDY_ROWS.length*100).toFixed(1)+'%';
   const all=STUDY_PLAN.flatMap(w=>w.rows), tRow=all.find(r=>r.ds===today);
-  const behind=STUDY_ROWS.filter(r=>r.ds<today&&!studyDone[r.ds]);
+  const behind=STUDY_ROWS.filter(r=>r.ds>='2026-12-04'&&r.ds<today&&!studyDone[r.ds]);
   const tBox=$('#sToday');
   if(!user){tBox.innerHTML='<span class="lbl">오늘 할 공부</span><span class="task">Google 로그인 후 진도가 표시돼요</span>'}
   else if(tRow){
     const can=tRow.it.k!=='off'&&tRow.it.k!=='exam', on=!!studyDone[tRow.ds];
-    tBox.innerHTML=`<span class="lbl">오늘 ${shortDate(tRow.ds)}</span><span class="task">${esc(tRow.it.t)}${tRow.it.k==='off'||tRow.it.k==='exam'?'':` · ${tRow.it.h||2}시간`}</span>${tRow.it.n?`<span class="note">${esc(tRow.it.n)}</span>`:''}`+
-      (behind.length?`<span class="behind">밀린 날 ${behind.length}일 · ${esc(behind.slice(0,2).map(r=>shortDate(r.ds)+' '+r.it.t).join(', '))}${behind.length>2?' 외':''}</span>`:'')+
+    tBox.innerHTML=`<span class="lbl">오늘 ${shortDate(tRow.ds)}</span><span class="task">${esc(tRow.it.t)}${tRow.ds>='2026-12-04'||tRow.it.k==='off'||tRow.it.k==='exam'?'':` · ${tRow.it.h||2}시간`}</span>${tRow.it.n?`<span class="note">${esc(tRow.it.n)}</span>`:''}`+
+      (behind.length?`<span class="behind">새 계획 미완료 ${behind.length}일 (보충 선택) · ${esc(behind.slice(0,2).map(r=>shortDate(r.ds)+' '+r.it.t).join(', '))}${behind.length>2?' 외':''}</span>`:'')+
       (can?`<button class="btn sm" id="sTodayBtn">${on?'완료 취소':'오늘 공부 완료 체크'}</button>`:'');
     const b=$('#sTodayBtn'); if(b)b.onclick=()=>toggleStudy(tRow.ds);
   }else tBox.innerHTML=`<span class="lbl">오늘</span><span class="task">${today>STUDY_EXAM?'시험 끝! 수고하셨어요 🎉':'계획 시작 전이에요'}</span>`;
