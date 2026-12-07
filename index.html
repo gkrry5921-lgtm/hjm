@@ -228,6 +228,7 @@ body.isDragging .ev.span:not(.dragging){pointer-events:none}
 .nBody{width:100%;max-width:760px;min-height:360px;margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15.5px;line-height:1.75;outline:none;resize:vertical;background:#FFFFFF}
 .nBody:focus{border-color:var(--ink)}
 .nView{max-width:760px;margin-top:18px;min-height:200px;cursor:text;border-radius:12px;padding:4px 0}
+.nView,.nBody,.nTitle{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .nView p{margin:4px 0;font-size:15.5px;line-height:1.75;white-space:pre-wrap;word-break:keep-all}
 .nView .gap{height:12px}
 .nCheck{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;border:0;background:transparent;padding:0;text-align:left;font-size:15.5px;line-height:1.5;color:var(--ink)}
@@ -607,13 +608,15 @@ body.isDragging .ev.span:not(.dragging){pointer-events:none}
           <button id="noteBack" class="iconBtn nBack" aria-label="노트 목록으로"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
           <div id="noteTags" class="chips"></div>
           <span id="noteSaveState" class="saveState"></span>
+          <button id="noteCopy" class="btn sm" type="button">복사</button>
+          <button id="notePaste" class="btn sm" type="button">붙여넣기</button>
           <button id="noteMode" class="btn sm">편집</button>
           <button id="notePin" class="iconBtn" aria-label="맨 위에 고정" aria-pressed="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l3 3.2H6z"/></svg></button>
           <button id="noteDelete" class="iconBtn" aria-label="노트 삭제"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
         </div>
         <label><span class="sr">노트 제목</span><input id="noteTitle" class="nTitle" placeholder="제목" maxlength="200"></label>
         <div id="noteDate" class="nDate"></div>
-        <div id="noteView" class="nView" title="누르면 편집할 수 있어요"></div>
+        <div id="noteView" class="nView" title="내용을 선택해 복사할 수 있어요. 수정은 편집 버튼을 눌러 주세요."></div>
         <div id="noteFmt" class="nFmt" role="toolbar" aria-label="글자 모양">
           <button type="button" data-fmt="b" aria-label="굵게 (Cmd/Ctrl+B)" title="굵게 (Cmd/Ctrl+B)"><b>B</b></button>
           <button type="button" data-fmt="u" aria-label="밑줄 (Cmd/Ctrl+U)" title="밑줄 (Cmd/Ctrl+U)"><u>U</u></button>
@@ -1320,7 +1323,7 @@ function renderNoteView(){
   const n=noteDraft; if(!n)return;
   const view=$('#noteView'); view.innerHTML='';
   const lines=String(n.body||'').split('\n');
-  if(!n.body.trim()){view.innerHTML='<p style="color:var(--muted)">내용이 없어요. 눌러서 적어 보세요.</p>';return}
+  if(!n.body.trim()){view.innerHTML='<p style="color:var(--muted)">내용이 없어요. 편집 버튼을 눌러 적어 보세요.</p>';return}
   lines.forEach((l,i)=>{
     if(isCheckLine(l)){
       const b=document.createElement('button'); const on=isChecked(l);
@@ -1390,7 +1393,24 @@ $('#noteTitle').oninput=e=>{if(!noteDraft)return;noteDraft.title=e.target.value;
 $('#noteBody').oninput=e=>{if(!noteDraft)return;noteDraft.body=e.target.value;setNoteSaveState('busy');saveNoteSoon()};
 $('#noteBody').addEventListener('blur',()=>saveNoteSoon.flush());
 $('#noteMode').onclick=()=>{saveNoteSoon.flush();setNoteMode(noteMode==='view'?'edit':'view');if(noteMode==='edit')$('#noteBody').focus()};
-$('#noteView').onclick=()=>{setNoteMode('edit');$('#noteBody').focus()};
+$('#noteCopy').onclick=async()=>{
+  if(!noteDraft)return;
+  const ta=$('#noteBody'), sel=window.getSelection();
+  const chosen=noteMode==='edit'?ta.value.slice(ta.selectionStart,ta.selectionEnd):sel&&sel.anchorNode&&sel.focusNode&&$('#noteView').contains(sel.anchorNode)&&$('#noteView').contains(sel.focusNode)?sel.toString():'';
+  const value=chosen||noteDraft.body;
+  if(!value){toast('복사할 내용이 없어요.');return}
+  try{await navigator.clipboard.writeText(value);toast('복사했어요.')}
+  catch(err){const tmp=document.createElement('textarea');tmp.value=value;tmp.style.position='fixed';tmp.style.opacity='0';document.body.appendChild(tmp);tmp.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}tmp.remove();toast(ok?'복사했어요.':'내용을 선택한 뒤 직접 복사해 주세요.')}
+};
+$('#notePaste').onclick=async()=>{
+  if(!noteDraft)return;
+  const draft=noteDraft, ta=$('#noteBody'), wasView=noteMode==='view';
+  if(wasView){setNoteMode('edit');ta.setSelectionRange(ta.value.length,ta.value.length)}
+  const start=ta.selectionStart,end=ta.selectionEnd;
+  ta.focus();
+  try{const value=await navigator.clipboard.readText();if(noteDraft!==draft||noteMode!=='edit')return;if(!value){toast('클립보드에 텍스트가 없어요.');return}if(ta.value!==draft.body)return;ta.setRangeText(value,start,end,'end');ta.dispatchEvent(new Event('input',{bubbles:true}));toast('붙여넣었어요.')}
+  catch(err){if(noteDraft===draft){ta.focus();toast('길게 눌러 붙여넣기 또는 Ctrl/Cmd+V를 사용해 주세요.')}}
+};
 $('#noteTags').onclick=e=>{const b=e.target.closest('.chip');if(!b||!noteDraft)return;noteDraft.cat=noteDraft.cat===b.dataset.cat?'':b.dataset.cat;renderNoteTags();saveNoteSoon();saveNoteSoon.flush()};
 $('#notePin').onclick=()=>{if(!noteDraft)return;noteDraft.pin=!noteDraft.pin;loadNoteEditorPin();saveNoteSoon();saveNoteSoon.flush()};
 function loadNoteEditorPin(){const p=!!noteDraft?.pin;$('#notePin').classList.toggle('on',p);$('#notePin').setAttribute('aria-pressed',String(p));$('#notePin').setAttribute('aria-label',p?'고정 해제':'맨 위에 고정')}
