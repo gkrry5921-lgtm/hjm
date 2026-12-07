@@ -1390,6 +1390,22 @@ $('#noteNew').onclick=newNote;
 $('#noteSearch').oninput=renderNotebook;
 $('#noteBack').onclick=closeNote;
 $('#noteTitle').oninput=e=>{if(!noteDraft)return;noteDraft.title=e.target.value;setNoteSaveState('busy');saveNoteSoon()};
+function cleanNotePaste(value){
+  return String(value).replace(/\r\n?/g,'\n').split('\n').map(line=>{
+    if(/^\s*[-*]\s\[( |x|X)\]/.test(line))return line;
+    return line.replace(/^(\s*)#{1,6}\s+(.+?)\s*#*\s*$/,'$1**$2**')
+      .replace(/^(\s*)\*\s+/,'$1• ')
+      .replace(/^(\s*)>\s?/,'$1')
+      .replace(/\*\*\*([^*\n]+)\*\*\*/g,'**$1**');
+  }).join('\n');
+}
+$('#noteBody').addEventListener('paste',e=>{
+  if(!noteDraft||!e.clipboardData)return;
+  const raw=e.clipboardData.getData('text/plain');if(!raw)return;
+  e.preventDefault();const ta=e.target;
+  ta.setRangeText(cleanNotePaste(raw),ta.selectionStart,ta.selectionEnd,'end');
+  ta.dispatchEvent(new Event('input',{bubbles:true}));
+});
 $('#noteBody').oninput=e=>{if(!noteDraft)return;noteDraft.body=e.target.value;setNoteSaveState('busy');saveNoteSoon()};
 $('#noteBody').addEventListener('blur',()=>saveNoteSoon.flush());
 $('#noteMode').onclick=()=>{saveNoteSoon.flush();setNoteMode(noteMode==='view'?'edit':'view');if(noteMode==='edit')$('#noteBody').focus()};
@@ -1408,7 +1424,7 @@ $('#notePaste').onclick=async()=>{
   if(wasView){setNoteMode('edit');ta.setSelectionRange(ta.value.length,ta.value.length)}
   const start=ta.selectionStart,end=ta.selectionEnd;
   ta.focus();
-  try{const value=await navigator.clipboard.readText();if(noteDraft!==draft||noteMode!=='edit')return;if(!value){toast('클립보드에 텍스트가 없어요.');return}if(ta.value!==draft.body)return;ta.setRangeText(value,start,end,'end');ta.dispatchEvent(new Event('input',{bubbles:true}));toast('붙여넣었어요.')}
+  try{const value=await navigator.clipboard.readText();if(noteDraft!==draft||noteMode!=='edit')return;if(!value){toast('클립보드에 텍스트가 없어요.');return}if(ta.value!==draft.body)return;ta.setRangeText(cleanNotePaste(value),start,end,'end');ta.dispatchEvent(new Event('input',{bubbles:true}));toast('붙여넣었어요.')}
   catch(err){if(noteDraft===draft){ta.focus();toast('길게 눌러 붙여넣기 또는 Ctrl/Cmd+V를 사용해 주세요.')}}
 };
 $('#noteTags').onclick=e=>{const b=e.target.closest('.chip');if(!b||!noteDraft)return;noteDraft.cat=noteDraft.cat===b.dataset.cat?'':b.dataset.cat;renderNoteTags();saveNoteSoon();saveNoteSoon.flush()};
