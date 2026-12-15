@@ -497,7 +497,7 @@ body.isDragging .ev.span:not(.dragging){pointer-events:none}
     <button class="viewTab" data-view="routine">업무 리스트<span class="tabBadge routineBadge" hidden></span></button>
     <button class="viewTab" data-view="notes">노트</button>
     <button class="viewTab" data-view="exercise">운동기록지</button>
-    <button class="viewTab" data-view="study">학습계획</button>
+    <button class="viewTab" data-view="study">시험 준비</button>
   </nav>
   <div class="headerRight">
     <span id="syncStatus" class="syncText">로그인 필요</span>
@@ -677,31 +677,19 @@ body.isDragging .ev.span:not(.dragging){pointer-events:none}
 
 <!-- ===================== 학습계획 ===================== -->
 <section id="studyView" class="view">
-  <div class="sLayout">
-    <aside class="sSide">
-      <section class="card sHero" aria-label="시험까지">
-        <h1 class="sTitle">사회복지사 1급 학습계획표</h1>
-        <div class="sSub">강의 24강 → 기지개·기출 이해 → 오답 반복 → 실전 · 시간보다 이해도</div>
-        <div class="dday"><b id="sDday">D-</b><span>제25회 시험 2027년 1월 16일(토)</span></div>
-        <div class="bar"><i id="sBar"></i></div>
-        <div class="sStats">
-          <div class="sStat"><span>전체 진도</span><b id="sAll">0 / 0일</b></div>
-          <div class="sStat"><span>강의</span><b id="sLec">0 / 24강</b></div>
-        </div>
-      </section>
-      <section id="sToday" class="card sToday" aria-label="오늘 할 공부"></section>
-      <section class="card sRoutine" aria-label="유동적 학습 루틴">
-        <h2>문제·해설 중심 학습 루틴</h2>
-        <ol>
-          <li><em>바쁜 날</em>기지개 3~5문제 · 평소 10~15문제 · 여유 20~25문제 (권장량)</li>
-          <li>해설로 정답 근거와 틀린 선지 확인, 모르는 개념 1개 정리</li>
-          <li>오답을 해설 없이 다시 풀기 · 주간 문제 수는 유동적으로 · 밀린 분량은 이월하지 않기</li>
-          <li>합격 기준: 1교시 20/50, 2·3교시 각 30/75 이상 및 총 120/200 이상</li>
-          <li>못한 날은 몰아서 하지 않기 · 주간 정답률로 다음 학습 조정</li>
-        </ol>
-      </section>
-    </aside>
-    <main id="sWeeks" class="sMain" aria-label="주차별 계획"></main>
+  <div class="sLayout" style="max-width:780px;display:block">
+    <section class="card sHero" aria-label="시험까지">
+      <h1 class="sTitle">사회복지사 1급 시험 준비</h1>
+      <div class="dday"><b id="sDday">D-</b><span>제25회 시험 2027년 1월 16일(토)</span></div>
+      <div class="sStats"><div class="sStat"><span>기출 학습 진행률</span><b id="sAll">0 / 8 영역</b></div></div>
+      <div class="bar"><i id="sBar"></i></div>
+    </section>
+    <main id="sWeeks" class="sMain" style="margin-top:14px" aria-label="영역별 학습 완료"></main>
+    <section class="card sRoutine" style="margin-top:14px">
+      <h2>시험 합격 기준</h2>
+      <div class="sStats"><div class="sStat"><span>합격 점수</span><b>120 / 200</b></div><div class="sStat"><span>목표 점수</span><b>140점</b></div></div>
+      <div class="sSub">교시별 최소 점수: 20점 / 30점 / 30점</div>
+    </section>
   </div>
 </section>
 
@@ -710,7 +698,7 @@ body.isDragging .ev.span:not(.dragging){pointer-events:none}
   <button data-view="routine"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 2 2 4-4M3 14l2 2 4-4"/><path d="M13 6h8M13 14h8M13 20h8"/></svg>업무 리스트<span class="tabBadge routineBadge" hidden></span></button>
   <button data-view="notes"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>노트</button>
   <button data-view="exercise"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>운동기록지</button>
-  <button data-view="study"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>학습계획</button>
+  <button data-view="study"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>시험 준비</button>
 </nav>
 <button id="fab" class="fab" aria-label="일정 추가"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1605,42 +1593,32 @@ async function saveStudy(){
   catch(err){console.error(err);toast('학습 진도를 저장하지 못했어요.')}
 }
 function toggleStudy(ds){if(!requireLogin())return;studyDone[ds]?delete studyDone[ds]:studyDone[ds]=true;renderStudy();saveStudy()}
+const STUDY_SUBJECTS=[
+  ['1교시 · 사회복지기초',['인간행동과 사회환경','사회복지조사론']],
+  ['2교시 · 사회복지실천',['사회복지실천론','사회복지실천기술론','지역사회복지론']],
+  ['3교시 · 사회복지정책과 제도',['사회복지정책론','사회복지행정론','사회복지법제론']]
+];
 function renderStudy(){
-  const today=todayStr();
-  const dd=dateDiffDays(today,STUDY_EXAM);
+  const dd=dateDiffDays(todayStr(),STUDY_EXAM);
   $('#sDday').textContent=dd>0?`D-${dd}`:dd===0?'D-DAY':'시험 끝';
-  const doneN=STUDY_ROWS.filter(r=>studyDone[r.ds]).length, lecN=STUDY_ROWS.filter(r=>r.it.lec&&studyDone[r.ds]).length;
-  $('#sAll').textContent=`${doneN} / ${STUDY_ROWS.length}일`; $('#sLec').textContent=`${lecN} / 24강`;
-  $('#sBar').style.width=(doneN/STUDY_ROWS.length*100).toFixed(1)+'%';
-  const all=STUDY_PLAN.flatMap(w=>w.rows), tRow=all.find(r=>r.ds===today);
-  const behind=STUDY_ROWS.filter(r=>r.ds>='2026-12-04'&&r.ds<today&&!studyDone[r.ds]);
-  const tBox=$('#sToday');
-  if(!user){tBox.innerHTML='<span class="lbl">오늘 할 공부</span><span class="task">Google 로그인 후 진도가 표시돼요</span>'}
-  else if(tRow){
-    const can=tRow.it.k!=='off'&&tRow.it.k!=='exam', on=!!studyDone[tRow.ds];
-    tBox.innerHTML=`<span class="lbl">오늘 ${shortDate(tRow.ds)}</span><span class="task">${esc(tRow.it.t)}${tRow.ds>='2026-12-04'||tRow.it.k==='off'||tRow.it.k==='exam'?'':` · ${tRow.it.h||2}시간`}</span>${tRow.it.n?`<span class="note">${esc(tRow.it.n)}</span>`:''}`+
-      (behind.length?`<span class="behind">새 계획 미완료 ${behind.length}일 (보충 선택) · ${esc(behind.slice(0,2).map(r=>shortDate(r.ds)+' '+r.it.t).join(', '))}${behind.length>2?' 외':''}</span>`:'')+
-      (can?`<button class="btn sm" id="sTodayBtn">${on?'완료 취소':'오늘 공부 완료 체크'}</button>`:'');
-    const b=$('#sTodayBtn'); if(b)b.onclick=()=>toggleStudy(tRow.ds);
-  }else tBox.innerHTML=`<span class="lbl">오늘</span><span class="task">${today>STUDY_EXAM?'시험 끝! 수고하셨어요 🎉':'계획 시작 전이에요'}</span>`;
-  const box=$('#sWeeks'); box.innerHTML='';
-  STUDY_PLAN.forEach((w,i)=>{
-    if(w.phase)box.insertAdjacentHTML('beforeend',`<div class="sPhase">${esc(w.phase)}</div>`);
-    const first=w.rows[0].ds, last=w.rows[w.rows.length-1].ds, cur=today>=first&&today<=last;
-    const work=w.rows.filter(r=>r.it.k!=='off'&&r.it.k!=='exam'), wDone=work.filter(r=>studyDone[r.ds]).length;
-    const open=studyOpen.has(i)||(!studyOpen.has(-1-i)&&(cur||(last>=today&&i<=STUDY_PLAN.findIndex(x=>x.rows[x.rows.length-1].ds>=today)+1)));
-    const det=document.createElement('details'); det.className='card sWeek'+(cur?' cur':''); det.open=open;
-    det.innerHTML=`<summary><span class="wk">${esc(w.wk)}</span><span class="tt">${esc(w.title)}</span><span class="mt">${work.length?`${wDone}/${work.length}`:''} · ${md(first)}~${md(last)}</span><svg class="chev" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>`+
-      (w.note?`<div class="sWeekNote">${esc(w.note)}</div>`:'')+
-      w.rows.map(r=>{const off=r.it.k==='off'||r.it.k==='exam', on=!!studyDone[r.ds];
-        return `<div class="sRow${on?' done':''}${r.ds===today?' today':''}${r.d.getDay()===0?' sun':''}">`+
-          (off?'<span class="sOffBox"></span>':`<button class="check sq${on?' done':''}" data-ds="${r.ds}" aria-label="${esc(shortDate(r.ds)+' '+r.it.t)} ${on?'완료 취소':'완료 체크'}"><i>${on?IC.check:''}</i></button>`)+
-          `<span class="dt">${md(r.ds)} <b>${WD[r.d.getDay()]}</b></span><div class="bd"><div class="tl">${sTag(r.it.k)}${esc(r.it.t)}${sHrs(r)}</div>${r.it.n?`<div class="nt">${esc(r.it.n)}</div>`:''}</div></div>`}).join('');
-    det.addEventListener('toggle',()=>{studyOpen.delete(i);studyOpen.delete(-1-i);studyOpen.add(det.open?i:-1-i)});
-    box.appendChild(det);
+  const subjects=STUDY_SUBJECTS.flatMap(g=>g[1]);
+  const count=subjects.filter(name=>studyDone['subject:'+name]).length;
+  $('#sAll').textContent=`${count} / 8 영역`;
+  $('#sBar').style.width=(count/8*100)+'%';
+  const box=$('#sWeeks');box.innerHTML='';
+  if(!user||!studyLoaded){box.innerHTML='<div class="card sRoutine">'+(!user?'Google 로그인 후 진도를 체크할 수 있어요.':'학습 진도를 불러오는 중이에요.')+'</div>';return}
+  STUDY_SUBJECTS.forEach(([title,names])=>{
+    const group=document.createElement('section');group.className='card sRoutine';
+    const heading=document.createElement('h2');heading.textContent=title;group.appendChild(heading);
+    names.forEach(name=>{
+      const key='subject:'+name,on=!!studyDone[key];
+      const row=document.createElement('div');row.className='sRow'+(on?' done':'');row.style.display='flex';row.style.alignItems='center';row.style.gap='12px';
+      const b=document.createElement('button');b.className='check sq'+(on?' done':'');b.setAttribute('aria-label',name+' 완료 체크');b.setAttribute('aria-pressed',String(on));b.innerHTML='<i>'+(on?IC.check:'')+'</i>';b.onclick=()=>toggleStudy(key);
+      const label=document.createElement('span');label.textContent=name;if(on)label.style.textDecoration='line-through';
+      row.append(b,label);group.appendChild(row);
+    });box.appendChild(group);
   });
 }
-$('#sWeeks').addEventListener('click',e=>{const b=e.target.closest('button[data-ds]');if(b)toggleStudy(b.dataset.ds)});
 function startStudySync(){
   if(studyUnsub)studyUnsub();
   studyUnsub=onSnapshot(doc(db,'users',user.uid,'hjm_study','swexam'),snap=>{
