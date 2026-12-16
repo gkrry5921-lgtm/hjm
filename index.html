@@ -681,13 +681,13 @@ body.isDragging .ev.span:not(.dragging){pointer-events:none}
     <section class="card sHero" aria-label="시험까지">
       <h1 class="sTitle">사회복지사 1급 시험 준비</h1>
       <div class="dday"><b id="sDday">D-</b><span>제25회 시험 2027년 1월 16일(토)</span></div>
-      <div class="sStats"><div class="sStat"><span>기출 학습 진행률</span><b id="sAll">0 / 8 영역</b></div></div>
+      <div class="sStats"><div class="sStat"><span>31일 커리큘럼 진행률</span><b id="sAll">0 / 31일</b></div></div>
       <div class="bar"><i id="sBar"></i></div>
     </section>
     <main id="sWeeks" class="sMain" style="margin-top:14px" aria-label="영역별 학습 완료"></main>
     <section class="card sRoutine" style="margin-top:14px">
-      <h2>시험 합격 기준</h2>
-      <div class="sStats"><div class="sStat"><span>합격 점수</span><b>120 / 200</b></div><div class="sStat"><span>목표 점수</span><b>140점</b></div></div>
+      <h2>학습 루틴</h2><div class="sSub">평일 120분: 전날 복습 20분 → 기출 30분 → 해설·이론 60분 → 암기 10분<br>바쁜 날 30분: 복습·기출·해설 각 10분<br>주말 210분: 복습 30분 → 기출 60분 → 해설 90분 → 암기 30분<br>에듀윌 기출 주교재 · 통합이론서는 막히는 개념만 확인 · ○ 정확 / △ 헷갈림 / × 오답 / ★ 반복 오답</div><h2>시험 합격 기준</h2>
+      <div class="sStats"><div class="sStat"><span>합격 점수</span><b>120 / 200</b></div><div class="sStat"><span>목표 점수</span><b>135점</b></div></div>
       <div class="sSub">교시별 최소 점수: 20점 / 30점 / 30점</div>
     </section>
   </div>
@@ -1598,15 +1598,30 @@ const STUDY_SUBJECTS=[
   ['2교시 · 사회복지실천',['사회복지실천론','사회복지실천기술론','지역사회복지론']],
   ['3교시 · 사회복지정책과 제도',['사회복지정책론','사회복지행정론','사회복지법제론']]
 ];
+
+const STUDY_FINAL_GROUPS=[["1단계 · 이론 회복",["인행사 — 인간발달·주요 이론","인행사 — 발달단계·사회환경","조사론 — 조사방법·연구설계","조사론 — 측정·표본·타당도·신뢰도","실천론 — 실천 과정·관계","실천론 — 주요 개념","누적 복습 — 송년회, 최소 20분","실천기술론 — 개인·집단·가족","지역사회복지론 — 실천모델","지역사회복지론 — 기출·누적 복습","정책론 — 복지국가·사회보장","행정론 — 조직·인사·재정","법제론 — 기본법·사회복지사업법","법제론 — 사회보험·공공부조·서비스법","전체 복습 — 밀린 진도 보완"]],["2단계 · 오답 반복",["인행사","조사론","실천론","실천기술론","지역사회복지론","정책론","행정론","법제론","취약 영역 집중 복습","실전 기출 200문제"]],["3단계 · 실전 대비",["실전 기출 오답 분석","1교시 핵심 개념","2교시 핵심 개념","3교시 핵심 개념","반복 오답·최신 법령","최종 암기·컨디션 관리"]]];
+const STUDY_TARGETS=[16,16,18,18,17,17,17,16];
+function renderFinalStudy(box){
+ let offset=0;
+ STUDY_FINAL_GROUPS.forEach(([title,items])=>{
+ const group=document.createElement('section');group.className='card sRoutine';group.style.marginBottom='12px';
+ const h=document.createElement('h2');const start=offset;h.textContent=title+' · '+items.filter((_,i)=>studyDone['final:'+ymd(new Date(2026,11,16,start+i))]).length+'/'+items.length;group.appendChild(h);
+ items.forEach(label=>{const ds=ymd(new Date(2026,11,16,offset++));const key='final:'+ds,on=!!studyDone[key];const row=document.createElement('div');row.className='sRow'+(on?' done':'');row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0';if(ds===todayStr())row.style.border='1px solid currentColor';const b=document.createElement('button');b.className='check sq'+(on?' done':'');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',ds+' 완료');b.innerHTML='<i>'+(on?IC.check:'')+'</i>';b.onclick=()=>toggleStudy(key);const t=document.createElement('span');t.textContent=ds.slice(5).replace('-','/')+' · '+label+(ds===todayStr()?' (오늘)':'');if(on)t.style.textDecoration='line-through';row.append(b,t);group.appendChild(row);});box.appendChild(group);
+ });
+ const scores=document.createElement('section');scores.className='card sRoutine';scores.innerHTML='<h2>실전 점수 기록 (각 25문제)</h2><div class="sSub">목표 135점 · 교시별 과락 20 / 30 / 30점</div>';const names=STUDY_SUBJECTS.flatMap(g=>g[1]);let values=names.map((_,i)=>studyDone['score:'+i]);const summary=document.createElement('div');function refresh(){const total=values.reduce((a,b)=>a+(Number(b)||0),0);const all=values.every(v=>v!==undefined&&v!=='');const pass=total>=120&&values.slice(0,2).reduce((a,b)=>a+Number(b),0)>=20&&values.slice(2,5).reduce((a,b)=>a+Number(b),0)>=30&&values.slice(5).reduce((a,b)=>a+Number(b),0)>=30;summary.textContent='총점 '+total+'/200'+(all?(pass?' · 합격 기준 충족':' · 보완 필요'):' · 점수 입력 중');}names.forEach((name,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0';const l=document.createElement('label');l.textContent=name+' (목표 '+STUDY_TARGETS[i]+')';const inp=document.createElement('input');inp.type='number';inp.min='0';inp.max='25';inp.style.cssText='width:65px;padding:6px;border:1px solid #999;border-radius:6px;background:transparent;color:inherit';inp.value=values[i]??'';inp.setAttribute('aria-label',name+' 점수');inp.onchange=()=>{if(inp.value===''){delete studyDone['score:'+i];values[i]=undefined;}else{const v=Math.max(0,Math.min(25,Math.floor(Number(inp.value)||0)));inp.value=v;values[i]=v;studyDone['score:'+i]=v;}refresh();saveStudy();};row.append(l,inp);scores.appendChild(row);});refresh();scores.appendChild(summary);box.appendChild(scores);
+}
+
 function renderStudy(){
   const dd=dateDiffDays(todayStr(),STUDY_EXAM);
   $('#sDday').textContent=dd>0?`D-${dd}`:dd===0?'D-DAY':'시험 끝';
   const subjects=STUDY_SUBJECTS.flatMap(g=>g[1]);
-  const count=subjects.filter(name=>studyDone['subject:'+name]).length;
-  $('#sAll').textContent=`${count} / 8 영역`;
-  $('#sBar').style.width=(count/8*100)+'%';
+  const count=Array.from({length:31},(_,i)=>ymd(new Date(2026,11,16,i))).filter(ds=>studyDone['final:'+ds]).length;
+  $('#sAll').textContent=`${count} / 31일`;
+  $('#sBar').style.width=(count/31*100)+'%';
   const box=$('#sWeeks');box.innerHTML='';
   if(!user||!studyLoaded){box.innerHTML='<div class="card sRoutine">'+(!user?'Google 로그인 후 진도를 체크할 수 있어요.':'학습 진도를 불러오는 중이에요.')+'</div>';return}
+  renderFinalStudy(box);
+  const previous=document.createElement('h2');previous.textContent='기존 영역별 완료 기록';box.appendChild(previous);
   STUDY_SUBJECTS.forEach(([title,names])=>{
     const group=document.createElement('section');group.className='card sRoutine';
     const heading=document.createElement('h2');heading.textContent=title;group.appendChild(heading);
