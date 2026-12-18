@@ -1607,12 +1607,13 @@ const STUDY_SUBJECTS=[
 
 const STUDY_FINAL_GROUPS=[["1단계 · 이론 회복",["인행사 — 인간발달·주요 이론","인행사 — 발달단계·사회환경","조사론 — 조사방법·연구설계","조사론 — 측정·표본·타당도·신뢰도","실천론 — 실천 과정·관계","실천론 — 주요 개념","누적 복습 — 송년회, 최소 20분","실천기술론 — 개인·집단·가족","지역사회복지론 — 실천모델","지역사회복지론 — 기출·누적 복습","정책론 — 복지국가·사회보장","행정론 — 조직·인사·재정","법제론 — 기본법·사회복지사업법","법제론 — 사회보험·공공부조·서비스법","전체 복습 — 밀린 진도 보완"]],["2단계 · 오답 반복",["인행사","조사론","실천론","실천기술론","지역사회복지론","정책론","행정론","법제론","취약 영역 집중 복습","실전 기출 200문제"]],["3단계 · 실전 대비",["실전 기출 오답 분석","1교시 핵심 개념","2교시 핵심 개념","3교시 핵심 개념","반복 오답·최신 법령","최종 암기·컨디션 관리"]]];
 const STUDY_TARGETS=[16,16,18,18,17,17,17,16];
+const finalStudyDate=i=>ymd(new Date(2026,11,16+i));
 function renderFinalStudy(box){
  let offset=0;
  STUDY_FINAL_GROUPS.forEach(([title,items])=>{
  const group=document.createElement('section');group.className='card sRoutine';group.style.marginBottom='12px';
- const h=document.createElement('h2');const start=offset;h.textContent=title+' · '+items.filter((_,i)=>studyDone['final:'+ymd(new Date(2026,11,16,start+i))]===true).length+'/'+items.length;group.appendChild(h);
- items.forEach(label=>{const ds=ymd(new Date(2026,11,16,offset++));const key='final:'+ds,on=studyDone[key]===true;const row=document.createElement('div');row.className='sRow'+(on?' done':'');row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0';if(ds===todayStr())row.style.border='1px solid currentColor';const b=makeStudyCheck(key,ds+' '+label);const t=document.createElement('span');t.textContent=ds.slice(5).replace('-','/')+' · '+label+(ds===todayStr()?' (오늘)':'');if(on)t.style.textDecoration='line-through';row.append(b,t);group.appendChild(row);});box.appendChild(group);
+ const h=document.createElement('h2');const start=offset;h.textContent=title+' · '+items.filter((_,i)=>studyDone['final:'+finalStudyDate(start+i)]===true).length+'/'+items.length;group.appendChild(h);
+ items.forEach(label=>{const ds=finalStudyDate(offset++);const key='final:'+ds,on=studyDone[key]===true;const row=document.createElement('div');row.className='sRow'+(on?' done':'');row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0';if(ds===todayStr())row.style.border='1px solid currentColor';const b=makeStudyCheck(key,ds+' '+label);const t=document.createElement('span');t.textContent=ds.slice(5).replace('-','/')+' · '+label+(ds===todayStr()?' (오늘)':'');if(on)t.style.textDecoration='line-through';row.append(b,t);group.appendChild(row);});box.appendChild(group);
  });
  const scores=document.createElement('section');scores.className='card sRoutine';scores.innerHTML='<h2>실전 점수 기록 (각 25문제)</h2><div class="sSub">목표 135점 · 교시별 과락 20 / 30 / 30점</div>';const names=STUDY_SUBJECTS.flatMap(g=>g[1]);let values=names.map((_,i)=>studyDone['score:'+i]);const summary=document.createElement('div');function refresh(){const total=values.reduce((a,b)=>a+(Number(b)||0),0);const all=values.every(v=>v!==undefined&&v!=='');const pass=total>=120&&values.slice(0,2).reduce((a,b)=>a+Number(b),0)>=20&&values.slice(2,5).reduce((a,b)=>a+Number(b),0)>=30&&values.slice(5).reduce((a,b)=>a+Number(b),0)>=30;summary.textContent='총점 '+total+'/200'+(all?(pass?' · 합격 기준 충족':' · 보완 필요'):' · 점수 입력 중');}names.forEach((name,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0';const l=document.createElement('label');l.textContent=name+' (목표 '+STUDY_TARGETS[i]+')';const inp=document.createElement('input');inp.type='number';inp.min='0';inp.max='25';inp.style.cssText='width:65px;padding:6px;border:1px solid #999;border-radius:6px;background:transparent;color:inherit';inp.value=values[i]??'';inp.setAttribute('aria-label',name+' 점수');inp.onchange=()=>{if(inp.value===''){delete studyDone['score:'+i];values[i]=undefined;}else{const v=Math.max(0,Math.min(25,Math.floor(Number(inp.value)||0)));inp.value=v;values[i]=v;studyDone['score:'+i]=v;}refresh();saveStudy();};row.append(l,inp);scores.appendChild(row);});refresh();scores.appendChild(summary);box.appendChild(scores);
 }
@@ -1621,7 +1622,7 @@ function renderStudy(){
   const dd=dateDiffDays(todayStr(),STUDY_EXAM);
   $('#sDday').textContent=dd>0?`D-${dd}`:dd===0?'D-DAY':'시험 끝';
   const subjects=STUDY_SUBJECTS.flatMap(g=>g[1]);
-  const count=Array.from({length:31},(_,i)=>ymd(new Date(2026,11,16,i))).filter(ds=>studyDone['final:'+ds]===true).length;
+  const count=Array.from({length:31},(_,i)=>finalStudyDate(i)).filter(ds=>studyDone['final:'+ds]===true).length;
   $('#sAll').textContent=`${count} / 31일`;
   $('#sBar').style.width=(count/31*100)+'%';
   const box=$('#sWeeks');box.innerHTML='';
