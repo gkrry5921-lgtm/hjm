@@ -1592,7 +1592,13 @@ async function saveStudy(){
   try{await setDoc(doc(db,'users',user.uid,'hjm_study','swexam'),{done:studyDone,updatedAt:Date.now()})}
   catch(err){console.error(err);toast('학습 진도를 저장하지 못했어요.')}
 }
-function toggleStudy(ds){if(!requireLogin())return;studyDone[ds]?delete studyDone[ds]:studyDone[ds]=true;renderStudy();saveStudy()}
+function toggleStudy(ds){if(!requireLogin()||!studyLoaded)return;studyDone[ds]===true?delete studyDone[ds]:studyDone[ds]=true;renderStudy();saveStudy()}
+function makeStudyCheck(key,label){
+  const b=document.createElement('input');b.type='checkbox';b.checked=studyDone[key]===true;
+  b.setAttribute('aria-label',label+' 완료 체크');b.style.cssText='width:22px;height:22px;flex:0 0 22px;margin:10px;accent-color:var(--ink);cursor:pointer';
+  b.addEventListener('change',ev=>{ev.stopPropagation();if(!studyLoaded||!user)return;if(b.checked)studyDone[key]=true;else delete studyDone[key];renderStudy();saveStudy()});
+  return b;
+}
 const STUDY_SUBJECTS=[
   ['1교시 · 사회복지기초',['인간행동과 사회환경','사회복지조사론']],
   ['2교시 · 사회복지실천',['사회복지실천론','사회복지실천기술론','지역사회복지론']],
@@ -1605,8 +1611,8 @@ function renderFinalStudy(box){
  let offset=0;
  STUDY_FINAL_GROUPS.forEach(([title,items])=>{
  const group=document.createElement('section');group.className='card sRoutine';group.style.marginBottom='12px';
- const h=document.createElement('h2');const start=offset;h.textContent=title+' · '+items.filter((_,i)=>studyDone['final:'+ymd(new Date(2026,11,16,start+i))]).length+'/'+items.length;group.appendChild(h);
- items.forEach(label=>{const ds=ymd(new Date(2026,11,16,offset++));const key='final:'+ds,on=!!studyDone[key];const row=document.createElement('div');row.className='sRow'+(on?' done':'');row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0';if(ds===todayStr())row.style.border='1px solid currentColor';const b=document.createElement('button');b.className='check sq'+(on?' done':'');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',ds+' 완료');b.innerHTML='<i>'+(on?IC.check:'')+'</i>';b.onclick=()=>toggleStudy(key);const t=document.createElement('span');t.textContent=ds.slice(5).replace('-','/')+' · '+label+(ds===todayStr()?' (오늘)':'');if(on)t.style.textDecoration='line-through';row.append(b,t);group.appendChild(row);});box.appendChild(group);
+ const h=document.createElement('h2');const start=offset;h.textContent=title+' · '+items.filter((_,i)=>studyDone['final:'+ymd(new Date(2026,11,16,start+i))]===true).length+'/'+items.length;group.appendChild(h);
+ items.forEach(label=>{const ds=ymd(new Date(2026,11,16,offset++));const key='final:'+ds,on=studyDone[key]===true;const row=document.createElement('div');row.className='sRow'+(on?' done':'');row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0';if(ds===todayStr())row.style.border='1px solid currentColor';const b=makeStudyCheck(key,ds+' '+label);const t=document.createElement('span');t.textContent=ds.slice(5).replace('-','/')+' · '+label+(ds===todayStr()?' (오늘)':'');if(on)t.style.textDecoration='line-through';row.append(b,t);group.appendChild(row);});box.appendChild(group);
  });
  const scores=document.createElement('section');scores.className='card sRoutine';scores.innerHTML='<h2>실전 점수 기록 (각 25문제)</h2><div class="sSub">목표 135점 · 교시별 과락 20 / 30 / 30점</div>';const names=STUDY_SUBJECTS.flatMap(g=>g[1]);let values=names.map((_,i)=>studyDone['score:'+i]);const summary=document.createElement('div');function refresh(){const total=values.reduce((a,b)=>a+(Number(b)||0),0);const all=values.every(v=>v!==undefined&&v!=='');const pass=total>=120&&values.slice(0,2).reduce((a,b)=>a+Number(b),0)>=20&&values.slice(2,5).reduce((a,b)=>a+Number(b),0)>=30&&values.slice(5).reduce((a,b)=>a+Number(b),0)>=30;summary.textContent='총점 '+total+'/200'+(all?(pass?' · 합격 기준 충족':' · 보완 필요'):' · 점수 입력 중');}names.forEach((name,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0';const l=document.createElement('label');l.textContent=name+' (목표 '+STUDY_TARGETS[i]+')';const inp=document.createElement('input');inp.type='number';inp.min='0';inp.max='25';inp.style.cssText='width:65px;padding:6px;border:1px solid #999;border-radius:6px;background:transparent;color:inherit';inp.value=values[i]??'';inp.setAttribute('aria-label',name+' 점수');inp.onchange=()=>{if(inp.value===''){delete studyDone['score:'+i];values[i]=undefined;}else{const v=Math.max(0,Math.min(25,Math.floor(Number(inp.value)||0)));inp.value=v;values[i]=v;studyDone['score:'+i]=v;}refresh();saveStudy();};row.append(l,inp);scores.appendChild(row);});refresh();scores.appendChild(summary);box.appendChild(scores);
 }
@@ -1615,7 +1621,7 @@ function renderStudy(){
   const dd=dateDiffDays(todayStr(),STUDY_EXAM);
   $('#sDday').textContent=dd>0?`D-${dd}`:dd===0?'D-DAY':'시험 끝';
   const subjects=STUDY_SUBJECTS.flatMap(g=>g[1]);
-  const count=Array.from({length:31},(_,i)=>ymd(new Date(2026,11,16,i))).filter(ds=>studyDone['final:'+ds]).length;
+  const count=Array.from({length:31},(_,i)=>ymd(new Date(2026,11,16,i))).filter(ds=>studyDone['final:'+ds]===true).length;
   $('#sAll').textContent=`${count} / 31일`;
   $('#sBar').style.width=(count/31*100)+'%';
   const box=$('#sWeeks');box.innerHTML='';
@@ -1626,9 +1632,9 @@ function renderStudy(){
     const group=document.createElement('section');group.className='card sRoutine';
     const heading=document.createElement('h2');heading.textContent=title;group.appendChild(heading);
     names.forEach(name=>{
-      const key='subject:'+name,on=!!studyDone[key];
+      const key='subject:'+name,on=studyDone[key]===true;
       const row=document.createElement('div');row.className='sRow'+(on?' done':'');row.style.display='flex';row.style.alignItems='center';row.style.gap='12px';
-      const b=document.createElement('button');b.className='check sq'+(on?' done':'');b.setAttribute('aria-label',name+' 완료 체크');b.setAttribute('aria-pressed',String(on));b.innerHTML='<i>'+(on?IC.check:'')+'</i>';b.onclick=()=>toggleStudy(key);
+      const b=makeStudyCheck(key,name);
       const label=document.createElement('span');label.textContent=name;if(on)label.style.textDecoration='line-through';
       row.append(b,label);group.appendChild(row);
     });box.appendChild(group);
